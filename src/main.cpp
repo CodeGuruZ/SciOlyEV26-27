@@ -31,8 +31,6 @@ void setup() {
 }
 
 void loop() {
-  Serial.println(pos);
-
   //PID Constants
   float kp = 1;
   float ki = 0;
