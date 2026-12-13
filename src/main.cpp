@@ -3,13 +3,13 @@
 #define ENCA 3
 #define ENCB 2
 
-#define IN1 5
-#define IN2 6
+#define IN1 6
+#define IN2 5
 
 #define switch 4
 
 volatile int pos = 0;
-int target = 0;
+long target = 0;
 
 int goalPos = 5;
 double radius = 1;
@@ -20,16 +20,22 @@ float eintegral = 0;
 
 bool run = false;
 
+// Function declarations
+void readEncoder();
+void drive(bool dir, float pwr);
+int calcGoal(double dist);
+
 void setup() {
   Serial.begin(9600);
-  pinMode(ENCA, INPUT);
-  pinMode(ENCB, INPUT);
+  pinMode(ENCA, INPUT_PULLUP);
+  pinMode(ENCB, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(ENCA), readEncoder, RISING); //(define pin, function call, why)
   pinMode(switch, INPUT_PULLUP);
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
 
-  target = calcGoal(goalPos);
+  // target = calcGoal(goalPos);
+  target = 12000;
 
 }
 
@@ -37,8 +43,8 @@ void loop() {
 
   //PID Constants
   float kp = 1;
-  float ki = 0;
-  float kd = 0;
+  float ki = 0.25;
+  float kd = 0.3;
 
   if (digitalRead(switch) == LOW){
     run = true;
@@ -51,7 +57,7 @@ void loop() {
   prevT = currentT;
 
   //error
-  int e = target - pos; // check switch sign
+  int e = pos - target; // check switch sign
   
   //derivative
   float dedt = (e-eprev) / deltaT;
@@ -75,8 +81,11 @@ void loop() {
     dir = false;
   }
 
-  if (run){drive(dir, pwr);}
-
+  if (run && abs(target - pos) >= 300){drive(dir, pwr);}
+  else{
+    drive(true, 0);
+    eintegral = 0;
+  }
   eprev = e;
 
   Serial.print(target);
@@ -84,10 +93,7 @@ void loop() {
   Serial.print(pos);
   Serial.println();
 
-  if (abs(target - pos) < 3){
-    drive(true, 0);
-    eintegral = 0;
-  }
+  
 
 
 }
@@ -95,10 +101,10 @@ void loop() {
 void readEncoder(){
   int b = digitalRead(ENCB);
   if (b > 0){
-    pos++;
+    pos--;
   }
   else{
-    pos--;
+    pos++;
   }
 
 }
@@ -118,6 +124,8 @@ void drive(bool dir, float pwr){
 
 int calcGoal(double dist){
   double revs = dist / radius;
-  int goal = revs * 600;
+  int goal = revs * 1200;
   return goal;
 }
+
+
