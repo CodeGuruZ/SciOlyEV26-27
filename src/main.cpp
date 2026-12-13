@@ -8,7 +8,14 @@
 
 int pos = 0;
 
-int goalPos = 6000;
+int goalPos = 5;
+double radius = 1;
+
+long prevT = 0;
+float eprev = 0;
+float eintegral = 0;
+
+
 
 void setup() {
   Serial.begin(9600);
@@ -24,6 +31,51 @@ void setup() {
 
 void loop() {
   Serial.println(pos);
+  int target = calcGoal(radius, goalPos);
+
+  //PID Constants
+  float kp = 1;
+  float ki = 0;
+  float kd = 0;
+
+  // Delta T
+  long currentT = micros();
+  float deltaT = ((float)(currentT-prevT)) / 1.0e6;
+  prevT = currentT;
+
+  //error
+  int e = target - pos; // check switch sign
+  
+  //derivative
+  float dedt = (e-eprev) / deltaT;
+
+  //integral
+  eintegral = eintegral + e*deltaT;
+
+  //control signal
+  float u = kp*e + kd*dedt + ki*eintegral;
+
+
+  //motor control
+
+  float pwr = fabs(u);
+  if (pwr>255){
+    pwr = 255;
+  }
+  
+  bool dir = true;
+  if (u<0){
+    dir = false;
+  }
+
+  drive(dir, pwr);
+
+  eprev = e;
+
+  Serial.print(target);
+  Serial.print(" | ");
+  Serial.print(pos);
+  Serial.println();
 
 
 }
@@ -39,9 +91,9 @@ void readEncoder(){
 
 }
 
-void drive(bool dir, int pwm_percent){
-  int percent = constrain(pwm_percent, 0, 100);
-  int pwm = (percent / 100) * 255;
+void drive(bool dir, int pwm){
+  // int percent = constrain(pwm_percent, 0, 100);
+  // int pwm = (percent / 100) * 255;
   if (dir){
     analogWrite(IN1, pwm);
     analogWrite(IN2, LOW);
@@ -50,4 +102,10 @@ void drive(bool dir, int pwm_percent){
     analogWrite(IN1, LOW);
     analogWrite(IN2, pwm);
   }
+}
+
+int calcGoal(double radius, double dist){
+  double revs = dist / radius;
+  int goal = revs * 600;
+  return goal;
 }
