@@ -29,7 +29,7 @@ void setup() {
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
 
-  target = calcGoal(radius, goalPos);
+  target = calcGoal(goalPos);
 
 }
 
@@ -116,7 +116,7 @@ void drive(bool dir, float pwr){
   }
 }
 
-int calcGoal(double radius, double dist){
+int calcGoal(double dist){
   double revs = dist / radius;
   int goal = revs * 600;
   return goal;
