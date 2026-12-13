@@ -7,6 +7,7 @@
 #define IN2 6
 
 int pos = 0;
+int target = 0;
 
 int goalPos = 5;
 double radius = 1;
@@ -25,13 +26,12 @@ void setup() {
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
 
-
+  target = calcGoal(radius, goalPos);
 
 }
 
 void loop() {
   Serial.println(pos);
-  int target = calcGoal(radius, goalPos);
 
   //PID Constants
   float kp = 1;
