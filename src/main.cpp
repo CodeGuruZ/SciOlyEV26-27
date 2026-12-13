@@ -6,7 +6,9 @@
 #define IN1 5
 #define IN2 6
 
-int pos = 0;
+#define switch 4
+
+volatile int pos = 0;
 int target = 0;
 
 int goalPos = 5;
@@ -16,13 +18,14 @@ long prevT = 0;
 float eprev = 0;
 float eintegral = 0;
 
-
+bool run = false;
 
 void setup() {
   Serial.begin(9600);
   pinMode(ENCA, INPUT);
   pinMode(ENCB, INPUT);
   attachInterrupt(digitalPinToInterrupt(ENCA), readEncoder, RISING); //(define pin, function call, why)
+  pinMode(switch, INPUT_PULLUP);
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
 
@@ -31,14 +34,20 @@ void setup() {
 }
 
 void loop() {
+
   //PID Constants
   float kp = 1;
   float ki = 0;
   float kd = 0;
 
+  if (digitalRead(switch) == LOW){
+    run = true;
+  }
+
   // Delta T
   long currentT = micros();
   float deltaT = ((float)(currentT-prevT)) / 1.0e6;
+  if (deltaT <= 0) return;
   prevT = currentT;
 
   //error
@@ -66,7 +75,7 @@ void loop() {
     dir = false;
   }
 
-  drive(dir, pwr);
+  if (run){drive(dir, pwr);}
 
   eprev = e;
 
@@ -79,7 +88,7 @@ void loop() {
 }
 
 void readEncoder(){
-  int b = 0;
+  int b = digitalRead(ENCB);
   if (b > 0){
     pos++;
   }
@@ -89,9 +98,9 @@ void readEncoder(){
 
 }
 
-void drive(bool dir, int pwm){
-  // int percent = constrain(pwm_percent, 0, 100);
-  // int pwm = (percent / 100) * 255;
+void drive(bool dir, float pwr){
+  int pwm = constrain(pwr, 0, 255);
+
   if (dir){
     analogWrite(IN1, pwm);
     analogWrite(IN2, LOW);
