@@ -92,10 +92,6 @@ void loop() {
   Serial.print(" | ");
   Serial.print(pos);
   Serial.println();
-
-  
-
-
 }
 
 void readEncoder(){
