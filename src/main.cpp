@@ -84,6 +84,11 @@ void loop() {
   Serial.print(pos);
   Serial.println();
 
+  if (abs(target - pos) < 3){
+    drive(true, 0);
+    eintegral = 0;
+  }
+
 
 }
 
